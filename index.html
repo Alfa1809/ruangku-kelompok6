@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RuangKu - Campus Room Reservation System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Montserrat', sans-serif; background-color: #F8F9FA; color: #1F2937; }
+        h1, h2, h3, .logo-text { font-family: 'Poppins', sans-serif; color: #01579B; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <div class="max-w-6xl w-full mx-auto p-6 md:p-8">
+        <!-- Navbar -->
+        <nav class="flex flex-wrap justify-between items-center mb-8 border-b-2 border-gray-200 pb-4 gap-4">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchPage('home')">
+                <div class="w-10 h-10 bg-[#01579B] text-white rounded-lg flex items-center justify-center font-bold text-xl shadow-sm">
+                    R
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold logo-text leading-none">RuangKu</h1>
+                    <p class="text-xs text-gray-500">Campus Room Reservation System</p>
+                </div>
+            </div>
+
+            <div class="flex gap-6 items-center text-sm md:text-base">
+                <button id="nav-home" onclick="switchPage('home')" class="text-[#01579B] font-semibold border-b-2 border-[#01579B] pb-1 transition">
+                    Home
+                </button>
+                <button id="nav-bookings" onclick="switchPage('bookings')" class="text-gray-500 hover:text-[#01579B] font-medium pb-1 transition">
+                    My Bookings
+                </button>
+                <button id="nav-members" onclick="switchPage('members')" class="text-gray-500 hover:text-[#01579B] font-medium pb-1 transition">
+                    Group Members
+                </button>
+                <button onclick="switchPage('members')" title="View Group 6 Profile" class="w-9 h-9 bg-[#01579B] text-white rounded-full flex items-center justify-center font-semibold text-xs shadow hover:bg-blue-800 transition">
+                    G6
+                </button>
+            </div>
+        </nav>
+
+        <!-- PAGE 1: HOME (ROOM LIST) -->
+        <main id="page-home">
+            <!-- Banner Status -->
+            <div id="connection-badge" class="mb-6 px-4 py-2.5 rounded-lg bg-blue-50 border border-blue-200 text-xs md:text-sm text-[#01579B] flex justify-between items-center">
+                <span>Welcome to <strong>RuangKu</strong>! Select an available campus room below to reserve.</span>
+                <span id="data-source-tag" class="px-2.5 py-0.5 rounded-full bg-white border border-blue-200 font-medium text-xs">Loading...</span>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="relative mb-8">
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    onkeyup="filterRooms()" 
+                    placeholder="Search room name or capacity (e.g. Diskusi, 10)..." 
+                    class="w-full p-4 pl-5 border border-gray-300 rounded-xl bg-white shadow-sm focus:outline-none focus:border-[#01579B] focus:ring-2 focus:ring-blue-100 transition"
+                >
+            </div>
+
+            <!-- Room Cards Grid -->
+            <div id="room-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <p class="text-gray-500">Loading room data...</p>
+            </div>
+        </main>
+
+        <!-- PAGE 2: MY BOOKINGS -->
+        <section id="page-bookings" class="hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold">My Reservation History</h2>
+                <p class="text-sm text-gray-500">Manage your upcoming and past campus room reservations.</p>
+            </div>
+            <div id="bookings-list" class="space-y-4">
+                <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <div class="flex items-center gap-3 mb-1">
+                            <h3 class="text-lg font-bold text-[#01579B]">Ruang Diskusi A</h3>
+                            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-[#01579B]">UPCOMING</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Date: 15 December 2026 | Session: 10:00 - 12:00 WIB</p>
+                    </div>
+                    <button onclick="alert('Reservation cancelled!')" class="px-4 py-1.5 border border-red-500 text-red-600 rounded-full text-sm font-medium hover:bg-red-50 transition">
+                        Cancel Booking
+                    </button>
+                </div>
+
+                <div class="bg-white border border-gray-200 rounded-xl p-5 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 opacity-75">
+                    <div>
+                        <div class="flex items-center gap-3 mb-1">
+                            <h3 class="text-lg font-bold text-gray-700">Ruang Rapat B</h3>
+                            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-gray-200 text-gray-600">COMPLETED</span>
+                        </div>
+                        <p class="text-sm text-gray-500">Date: 08 December 2026 | Session: 13:00 - 15:00 WIB</p>
+                    </div>
+                    <span class="px-4 py-1.5 border border-gray-300 text-gray-400 rounded-full text-xs font-semibold">
+                        NO ACTION
+                    </span>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: GROUP MEMBERS PROFILE (REQUIRED FOR ASSIGNMENT 12) -->
+        <section id="page-members" class="hidden">
+            <div class="bg-gradient-to-r from-[#01579B] to-[#0277BD] text-white rounded-2xl p-6 md:p-8 mb-8 shadow-md">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                    <div>
+                        <span class="inline-block px-3 py-1 bg-white/20 rounded-full text-xs font-semibold tracking-wider uppercase mb-2">
+                            Distributed and Cloud Computing — Assignment 12 (PaaS)
+                        </span>
+                        <h2 class="text-2xl md:text-3xl font-bold text-white">Group 6 — Member Profiles</h2>
+                        <p class="text-blue-100 text-sm mt-1">Class: <strong>BS1IF-49-EXT02</strong> | School of Computing, Telkom University</p>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 text-right">
+                        <p class="text-xs text-blue-100">Deployed on PaaS</p>
+                        <p class="font-bold text-white text-sm">Vercel Cloud Platform</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Member Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Member 1 -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex items-center gap-5">
+                    <div class="w-16 h-16 rounded-2xl bg-blue-100 text-[#01579B] flex items-center justify-center font-bold text-xl shrink-0">
+                        AP
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold text-[#01579B] bg-blue-50 px-2.5 py-0.5 rounded-full">Member 1</span>
+                        <h3 class="text-lg font-bold text-gray-800 mt-1">Andre Putra Pratama</h3>
+                        <p class="text-sm text-gray-500 font-medium">NIM: 103012580051</p>
+                        <p class="text-xs text-gray-400 mt-1">Informatics — BS1IF-49-EXT02</p>
+                    </div>
+                </div>
+
+                <!-- Member 2 -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex items-center gap-5">
+                    <div class="w-16 h-16 rounded-2xl bg-sky-100 text-[#01579B] flex items-center justify-center font-bold text-xl shrink-0">
+                        AF
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold text-[#01579B] bg-blue-50 px-2.5 py-0.5 rounded-full">Member 2</span>
+                        <h3 class="text-lg font-bold text-gray-800 mt-1">Ahmad Faza Al Farisi</h3>
+                        <p class="text-sm text-gray-500 font-medium">NIM: 103012580035</p>
+                        <p class="text-xs text-gray-400 mt-1">Informatics — BS1IF-49-EXT02</p>
+                    </div>
+                </div>
+
+                <!-- Member 3 -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex items-center gap-5">
+                    <div class="w-16 h-16 rounded-2xl bg-indigo-100 text-[#01579B] flex items-center justify-center font-bold text-xl shrink-0">
+                        YP
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold text-[#01579B] bg-blue-50 px-2.5 py-0.5 rounded-full">Member 3</span>
+                        <h3 class="text-lg font-bold text-gray-800 mt-1">Yustifani Putri Candrawulaningsih</h3>
+                        <p class="text-sm text-gray-500 font-medium">NIM: 103012580041</p>
+                        <p class="text-xs text-gray-400 mt-1">Informatics — BS1IF-49-EXT02</p>
+                    </div>
+                </div>
+
+                <!-- Member 4 -->
+                <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition flex items-center gap-5">
+                    <div class="w-16 h-16 rounded-2xl bg-cyan-100 text-[#01579B] flex items-center justify-center font-bold text-xl shrink-0">
+                        SA
+                    </div>
+                    <div>
+                        <span class="text-xs font-semibold text-[#01579B] bg-blue-50 px-2.5 py-0.5 rounded-full">Member 4</span>
+                        <h3 class="text-lg font-bold text-gray-800 mt-1">Savina Apriliani Hermawan</h3>
+                        <p class="text-sm text-gray-500 font-medium">NIM: 103012580008</p>
+                        <p class="text-xs text-gray-400 mt-1">Informatics — BS1IF-49-EXT02</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Reservation Modal -->
+    <div id="booking-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl">
+            <h3 class="text-xl font-bold text-[#01579B] mb-4">RESERVATION FORM</h3>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Selected Room</label>
+                    <input type="text" id="modal-room-name" readonly class="w-full p-3 border border-gray-300 rounded-lg bg-gray-50 font-semibold text-gray-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Select Date</label>
+                    <input type="date" id="modal-date" value="2026-12-16" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#01579B]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-gray-500 mb-1">Select Time Slot</label>
+                    <select id="modal-session" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-[#01579B]">
+                        <option>08:00 - 10:00 WIB</option>
+                        <option>10:00 - 12:00 WIB</option>
+                        <option>13:00 - 15:00 WIB</option>
+                        <option>15:00 - 17:00 WIB</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-100">
+                <button onclick="closeModal()" class="px-5 py-2 border border-red-500 text-red-600 rounded-full font-semibold text-sm hover:bg-red-50 transition">
+                    Cancel
+                </button>
+                <button onclick="submitBooking()" class="px-6 py-2 bg-[#01579B] text-white rounded-full font-semibold text-sm hover:bg-blue-800 transition">
+                    Submit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-200 bg-white py-4 mt-12">
+        <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 gap-2">
+            <p>&copy; 2026 <strong>RuangKu</strong> — Group 6 (BS1IF-49-EXT02), Telkom University.</p>
+            <button onclick="switchPage('members')" class="text-[#01579B] font-semibold hover:underline">
+                View Group 6 Member Profiles &rarr;
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        let allRooms = [];
+
+        // Fallback rooms when deployed on cloud without local NestJS backend
+        const fallbackRooms = [
+            { id: 1, name: 'Ruang Diskusi A', capacity: 8, facility: 'Smart TV, Whiteboard, AC', status: 'Available' },
+            { id: 2, name: 'Ruang Diskusi B', capacity: 6, facility: 'Whiteboard, Power Outlets, AC', status: 'Full' },
+            { id: 3, name: 'Ruang Rapat C', capacity: 15, facility: 'Projector, Conference Mic, AC', status: 'Available' },
+            { id: 4, name: 'Ruang Kolaborasi D', capacity: 12, facility: 'Dual Monitor, Whiteboard, Wi-Fi 6', status: 'Available' }
+        ];
+
+        // Navigation Switcher
+        function switchPage(page) {
+            const pages = ['home', 'bookings', 'members'];
+            pages.forEach(p => {
+                document.getElementById(`page-${p}`).classList.add('hidden');
+                const navBtn = document.getElementById(`nav-${p}`);
+                navBtn.classList.remove('text-[#01579B]', 'font-semibold', 'border-b-2', 'border-[#01579B]');
+                navBtn.classList.add('text-gray-500', 'font-medium');
+            });
+
+            document.getElementById(`page-${page}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${page}`);
+            activeBtn.classList.remove('text-gray-500', 'font-medium');
+            activeBtn.classList.add('text-[#01579B]', 'font-semibold', 'border-b-2', 'border-[#01579B]');
+        }
+
+        // Modal Handlers
+        function handleBooking(roomName, isAvailable) {
+            if (!isAvailable) return;
+            document.getElementById('modal-room-name').value = roomName;
+            const modal = document.getElementById('booking-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('booking-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function submitBooking() {
+            const roomName = document.getElementById('modal-room-name').value;
+            const date = document.getElementById('modal-date').value;
+            const session = document.getElementById('modal-session').value;
+
+            const list = document.getElementById('bookings-list');
+            const newItem = `
+                <div class="bg-white border border-blue-200 rounded-xl p-5 shadow-sm flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <div class="flex items-center gap-3 mb-1">
+                            <h3 class="text-lg font-bold text-[#01579B]">${roomName}</h3>
+                            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-700">NEW BOOKING</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Date: ${date} | Session: ${session}</p>
+                    </div>
+                    <button onclick="this.parentElement.remove()" class="px-4 py-1.5 border border-red-500 text-red-600 rounded-full text-sm font-medium hover:bg-red-50 transition">
+                        Cancel Booking
+                    </button>
+                </div>
+            `;
+            list.insertAdjacentHTML('afterbegin', newItem);
+            closeModal();
+            alert(`Success! ${roomName} has been reserved.`);
+            switchPage('bookings');
+        }
+
+        function renderRooms(rooms) {
+            const container = document.getElementById('room-container');
+            container.innerHTML = '';
+
+            if (rooms.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 col-span-full text-center py-8">No matching rooms found.</p>';
+                return;
+            }
+
+            rooms.forEach(room => {
+                const isAvailable = room.status === 'Available';
+                const btnClass = isAvailable
+                    ? 'bg-[#01579B] text-white hover:bg-blue-800 shadow-sm'
+                    : 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed';
+
+                const badgeClass = isAvailable
+                    ? 'bg-green-100 text-green-700'
+                    : 'bg-red-100 text-red-600';
+
+                const card = `
+                    <div class="border border-gray-200 p-6 rounded-2xl bg-white shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <h2 class="text-lg font-bold text-[#01579B]">${room.name}</h2>
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeClass}">
+                                    ${room.status}
+                                </span>
+                            </div>
+                            <p class="text-sm text-gray-600 mb-1"><strong>Capacity:</strong> ${room.capacity} People</p>
+                            <p class="text-xs text-gray-500 mb-6">${room.facility || 'Standard Campus Discussion Room'}</p>
+                        </div>
+                        <button
+                            onclick="handleBooking('${room.name}', ${isAvailable})"
+                            class="w-full py-2.5 font-semibold text-sm rounded-full transition ${btnClass}"
+                            ${!isAvailable ? 'disabled' : ''}>
+                            ${isAvailable ? 'Book Now' : 'Full'}
+                        </button>
+                    </div>
+                `;
+                container.innerHTML += card;
+            });
+        }
+
+        function filterRooms() {
+            const keyword = document.getElementById('search-input').value.toLowerCase();
+            const filtered = allRooms.filter(r =>
+                r.name.toLowerCase().includes(keyword) ||
+                String(r.capacity).includes(keyword)
+            );
+            renderRooms(filtered);
+        }
+
+        async function fetchRooms() {
+            const tag = document.getElementById('data-source-tag');
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 1500);
+                const response = await fetch('http://localhost:3000/rooms', { signal: controller.signal });
+                clearTimeout(timeoutId);
+
+                const rooms = await response.json();
+                allRooms = rooms;
+                tag.textContent = 'Connected: NestJS API';
+                renderRooms(allRooms);
+            } catch (error) {
+                allRooms = fallbackRooms;
+                tag.textContent = 'Cloud Static Mode';
+                renderRooms(allRooms);
+            }
+        }
+
+        fetchRooms();
+    </script>
+</body>
+</html>
